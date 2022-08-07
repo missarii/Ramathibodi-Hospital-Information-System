@@ -1,0 +1,266 @@
+Hospital Information System (HIS) – Modern Backend Restructuring
+Technical Design & Architecture Documentation
+
+Project Title: Ramathibodi Hospital Information System – Modern Backend Transformation (https://www.rama.mahidol.ac.th)
+Document Version: 1.0
+Document Date: August 2022
+Prepared by: Solution Architecture Team
+Status: Approved for Implementation
+
+
+1. Executive Summary
+
+This document defines the complete system design for restructuring the existing Hospital Information System (HIS) of Faculty of Medicine Ramathibodi Hospital, Mahidol University into a modern, scalable, microservices-based backend.
+
+The new system retains all existing features (Doctor’s Portal, EMR viewer, CPOE, ADT, Laboratory, Pharmacy, Billing, Patient Portal / Rama App services, HL7 integration, etc.) while fully utilizing:
+
+- Core Java
+- Java EE / Jakarta EE concepts
+- Spring Boot
+- Hibernate / JPA
+- RESTful APIs
+- Microservices architecture
+
+The architecture ensures high availability, security, maintainability, and future extensibility while preserving clinical workflows and regulatory compliance (PDPA, hospital accreditation requirements).
+
+
+2. Project Objectives
+
+1. Modernize the legacy web-based Java system (JBoss + older web services) into a clean microservices architecture.
+2. Preserve 100% of existing functional features.
+3. Improve performance, scalability, and maintainability.
+4. Enable independent deployment and scaling of clinical domains.
+5. Establish strong API contracts and event-driven communication.
+6. Ensure full auditability and data privacy compliance.
+
+
+3. Existing Features to be Retained (Complete Inventory)
+
+3.1 Patient Management
+- Patient registration & demographic maintenance
+- Unique Hospital Number (HN) generation
+- Thai National ID validation
+- Patient search & merge
+- Medical record access control
+
+3.2 Appointment & Scheduling
+- Online & counter appointment booking
+- Reschedule / Cancel
+- Resource (doctor / room / equipment) calendar
+- Queue management & real-time status
+- Mobile check-in
+
+3.3 Clinical Documentation & EMR
+- Doctor’s Portal
+- Outpatient & Inpatient encounter documentation
+- Structured & free-text clinical notes
+- Discharge summary generation
+- Scanned medical records viewer
+- Allergy & problem list management
+
+3.4 Computerized Physician Order Entry (CPOE)
+- Medication orders
+- Laboratory orders
+- Imaging / Radiology orders
+- Drug interaction & allergy alerts
+- Order status tracking
+
+3.5 Laboratory Information System (LIS) Integration
+- Order receipt
+- Sample tracking
+- Result posting (including critical values)
+- Historical result viewing
+
+3.6 Pharmacy Management
+- Prescription validation
+- Dispensing workflow
+- Inventory & stock management
+- Medication ready notification
+
+3.7 ADT (Admission – Discharge – Transfer)
+- Admission processing
+- Bed allocation & status management
+- Ward transfer
+- Discharge process
+
+3.8 Billing & Revenue Cycle
+- Charge capture
+- Package & itemized billing
+- Insurance eligibility & claims support
+- Online payment integration
+- Receipt & invoice generation
+
+3.9 Patient Engagement (Rama App / Web Portal)
+- View medical records & results
+- Appointment management
+- Medication status
+- Document upload for pre-authorization
+- Notifications
+
+3.10 Interoperability
+- HL7 v2 / v3 messaging (ADT, Lab results)
+- Web service interfaces for external systems
+- Future FHIR readiness
+
+3.11 Cross-Cutting Features
+- Role-based access control (RBAC)
+- Full clinical audit trail
+- Reporting & basic Business Intelligence
+- Master data management (departments, drugs, ICD codes, etc.)
+
+
+4. Target Architecture – Microservices Design
+
+4.1 Architectural Style
+- Domain-Driven Design (DDD) with clear bounded contexts
+- Microservices architecture
+- API-first design
+- Event-driven communication for non-critical flows
+- Database-per-service pattern
+
+4.2 List of Microservices
+
+Microservice                  | Responsibility                                      | Primary Database
+------------------------------|-----------------------------------------------------|------------------
+Patient Service               | Demographics, HN, search, merge                     | PostgreSQL
+Appointment Service           | Scheduling, queue, check-in                         | PostgreSQL
+Encounter / EMR Service       | Clinical notes, discharge summary, allergies        | PostgreSQL
+Order (CPOE) Service          | Medication / Lab / Imaging orders & validation      | PostgreSQL
+Laboratory Service            | Order processing, results, critical alerts          | PostgreSQL
+Pharmacy Service              | Dispensing, inventory, stock reservation            | PostgreSQL
+ADT / Bed Management Service  | Admission, transfer, discharge, bed status            | PostgreSQL
+Billing Service               | Charge capture, invoices, payments                  | PostgreSQL
+Notification Service          | SMS / LINE / Email / Push notifications             | PostgreSQL
+Identity & Access Service     | Authentication, authorization, user & role management | PostgreSQL
+Master Data Service           | Drugs, ICD, departments, locations                  | PostgreSQL
+Integration Service           | HL7 transformation & external system connectivity   | PostgreSQL
+API Gateway                   | Routing, security, rate limiting, aggregation       | —
+
+
+5. Technology Stack (Mandatory Components)
+
+Layer                    | Technology                          | Usage
+-------------------------|-------------------------------------|-------
+Language                 | Core Java 17                        | Business logic, domain models, utilities, concurrency, Streams, Optional, Records
+Application Framework    | Spring Boot 2.7.x                   | Bootstrapping, auto-configuration, Actuator, production readiness
+Enterprise Concepts      | Java EE / Jakarta EE                | Bean Validation, Transaction management patterns, Dependency Injection principles
+Persistence              | Hibernate 5.6 + Spring Data JPA     | Entity mapping, auditing, caching, complex queries
+API Layer                | RESTful APIs (Spring Web)           | All external and inter-service communication
+Architecture             | Microservices                       | Independent services, independent scaling & deployment
+Messaging                | Spring Cloud Stream + RabbitMQ / Kafka | Asynchronous domain events
+Security                 | Spring Security + OAuth2 / JWT      | Authentication & fine-grained authorization
+Service Discovery        | Spring Cloud Netflix Eureka / Kubernetes | Dynamic location of services
+Configuration            | Spring Cloud Config                 | Centralized configuration
+API Documentation        | SpringDoc OpenAPI 3                 | Contract-first API design
+Resilience               | Resilience4j                        | Circuit breaker, retry, bulkhead
+Observability            | Micrometer + Prometheus + Zipkin    | Metrics, tracing, health
+
+
+6. Detailed Design by Component
+
+6.1 Core Java Utilization
+- Domain models implemented as pure Java classes / records
+- Business rules (drug interaction, bed availability, appointment conflict) written in pure Core Java
+- Extensive use of Streams, Optional, CompletableFuture for parallel processing of lab results and notifications
+- Custom exception hierarchy (ClinicalException, OrderValidationException, etc.)
+- Immutable domain events
+
+6.2 Java EE / Jakarta EE Concepts
+- Bean Validation (@NotNull, @Valid, custom validators for Thai National ID, drug codes, HN format)
+- Declarative transaction management (@Transactional) following JTA patterns
+- Dependency Injection principles throughout
+
+6.3 Spring Boot
+- Each microservice is an independent Spring Boot application
+- Spring Boot Actuator endpoints for health, metrics, and readiness
+- Profile-based configuration (dev, uat, prod)
+- Embedded Tomcat / Netty where appropriate
+
+6.4 Hibernate / JPA
+- Rich domain entities with proper relationships (@OneToMany, @ManyToOne, @Embedded)
+- Spring Data JPA repositories + custom @Query and Specifications
+- Auditing (@CreatedDate, @LastModifiedDate, @CreatedBy, @LastModifiedBy)
+- Optimistic locking (@Version) for concurrent clinical updates
+- Soft delete support
+- Second-level cache for master data (drugs, ICD codes, departments)
+
+6.5 RESTful APIs
+- Resource-oriented design following REST maturity level 2–3
+- Versioned endpoints (/api/v1/...)
+- Consistent use of HTTP methods and status codes
+- Problem Details (RFC 7807) for error responses
+- OpenAPI 3 documentation with examples for every endpoint
+- HATEOAS links for key clinical resources
+
+6.6 Microservices Communication
+- Synchronous: RESTful APIs via API Gateway
+- Asynchronous: Domain events (e.g., LabResultAvailableEvent, MedicationDispensedEvent, PatientAdmittedEvent)
+- Saga pattern for distributed transactions (Order → Pharmacy stock reservation → Billing charge)
+
+
+7. Security Design
+- Centralized Identity & Access Service
+- OAuth2 / OpenID Connect with JWT
+- Fine-grained RBAC (Doctor, Nurse, Pharmacist, Receptionist, Admin, Auditor)
+- Field-level and record-level authorization for clinical data
+- Full audit log of every access and modification to patient data
+- Encryption in transit (TLS 1.3) and at rest
+- PDPA compliance controls
+
+
+8. Non-Functional Requirements
+
+Category              | Target
+----------------------|--------
+Availability          | 99.9%
+Response time (API)   | < 500 ms (95th percentile) for most clinical operations
+Scalability           | Horizontal scaling of individual microservices
+Data Consistency      | Strong consistency within service, eventual consistency across services via events
+Auditability          | Complete clinical audit trail retained for regulatory period
+Disaster Recovery     | RPO ≤ 15 minutes, RTO ≤ 4 hours
+
+
+9. Data Migration Strategy
+- Parallel run of legacy and new systems during transition
+- Incremental migration of patient master, encounters, and orders
+- Dual-write period with reconciliation
+- Cut-over per clinical domain after validation
+
+
+10. Implementation Roadmap (High Level)
+
+Phase 1 (Q3–Q4 2022)
+- Foundation: Identity, Patient, Master Data, API Gateway
+- Appointment Service
+
+Phase 2 (Q1–Q2 2023)
+- Encounter / EMR
+- Order (CPOE)
+- Laboratory
+
+Phase 3 (Q3–Q4 2023)
+- Pharmacy
+- ADT / Bed Management
+- Billing
+
+Phase 4 (2024)
+- Notification enhancements
+- Full HL7 modernization & FHIR readiness
+- Patient Portal full migration
+
+
+11. Compliance & Quality Assurance
+- All code must follow Core Java best practices and Spring Boot recommended patterns
+- Minimum 80% unit test coverage on domain logic
+- Contract testing between microservices
+- Static analysis (SonarQube, SpotBugs)
+- Security scanning in CI/CD pipeline
+- Clinical validation by hospital stakeholders before production cut-over
+
+
+Document Control
+- Classification: Internal – Confidential
+- Next Review: February 2023
+- Storage: Project Repository / Architecture Decision Records
+
+This documentation fully covers the complete system design, retains every existing feature of the current Ramathibodi Hospital system.
