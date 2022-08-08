@@ -1,0 +1,573 @@
+version: '3.8'
+
+# ============================================================
+# Ramathibodi HIS – Docker Compose (Development Environment)
+# Faculty of Medicine Ramathibodi Hospital, Mahidol University
+# ============================================================
+
+networks:
+  his-network:
+    driver: bridge
+
+volumes:
+  postgres-patient-data:
+  postgres-identity-data:
+  postgres-appointment-data:
+  postgres-encounter-data:
+  postgres-order-data:
+  postgres-laboratory-data:
+  postgres-pharmacy-data:
+  postgres-adt-data:
+  postgres-billing-data:
+  postgres-notification-data:
+  postgres-masterdata-data:
+  postgres-integration-data:
+  rabbitmq-data:
+  redis-data:
+
+services:
+
+  # ──────────────────────────────────────────────────────────
+  # Infrastructure Services
+  # ──────────────────────────────────────────────────────────
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: his-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: his
+      RABBITMQ_DEFAULT_PASS: his-secret
+      RABBITMQ_DEFAULT_VHOST: /his
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - his-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: his-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass his-redis-secret
+    volumes:
+      - redis-data:/data
+    networks:
+      - his-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--pass", "his-redis-secret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ──────────────────────────────────────────────────────────
+  # PostgreSQL Databases (one per microservice)
+  # ──────────────────────────────────────────────────────────
+
+  db-identity:
+    image: postgres:15-alpine
+    container_name: his-db-identity
+    environment:
+      POSTGRES_DB: his_identity
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-identity-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U his_user -d his_identity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db-patient:
+    image: postgres:15-alpine
+    container_name: his-db-patient
+    environment:
+      POSTGRES_DB: his_patient
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-patient-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U his_user -d his_patient"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db-appointment:
+    image: postgres:15-alpine
+    container_name: his-db-appointment
+    environment:
+      POSTGRES_DB: his_appointment
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-appointment-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-encounter:
+    image: postgres:15-alpine
+    container_name: his-db-encounter
+    environment:
+      POSTGRES_DB: his_encounter
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres-encounter-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-order:
+    image: postgres:15-alpine
+    container_name: his-db-order
+    environment:
+      POSTGRES_DB: his_order
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5437:5432"
+    volumes:
+      - postgres-order-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-laboratory:
+    image: postgres:15-alpine
+    container_name: his-db-laboratory
+    environment:
+      POSTGRES_DB: his_laboratory
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5438:5432"
+    volumes:
+      - postgres-laboratory-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-pharmacy:
+    image: postgres:15-alpine
+    container_name: his-db-pharmacy
+    environment:
+      POSTGRES_DB: his_pharmacy
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres-pharmacy-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-adt:
+    image: postgres:15-alpine
+    container_name: his-db-adt
+    environment:
+      POSTGRES_DB: his_adt
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5440:5432"
+    volumes:
+      - postgres-adt-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-billing:
+    image: postgres:15-alpine
+    container_name: his-db-billing
+    environment:
+      POSTGRES_DB: his_billing
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5441:5432"
+    volumes:
+      - postgres-billing-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-notification:
+    image: postgres:15-alpine
+    container_name: his-db-notification
+    environment:
+      POSTGRES_DB: his_notification
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5442:5432"
+    volumes:
+      - postgres-notification-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-masterdata:
+    image: postgres:15-alpine
+    container_name: his-db-masterdata
+    environment:
+      POSTGRES_DB: his_masterdata
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5443:5432"
+    volumes:
+      - postgres-masterdata-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  db-integration:
+    image: postgres:15-alpine
+    container_name: his-db-integration
+    environment:
+      POSTGRES_DB: his_integration
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_db_secret
+    ports:
+      - "5444:5432"
+    volumes:
+      - postgres-integration-data:/var/lib/postgresql/data
+    networks:
+      - his-network
+
+  # ──────────────────────────────────────────────────────────
+  # HIS Microservices
+  # ──────────────────────────────────────────────────────────
+
+  his-config-server:
+    build:
+      context: ./his-config-server
+    container_name: his-config-server
+    ports:
+      - "8888:8888"
+    environment:
+      CONFIG_GIT_URI: file:///config-repo
+      CONFIG_SERVER_USER: hisconfig
+      CONFIG_SERVER_PASSWORD: hisconfig-secret
+    networks:
+      - his-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  his-discovery-server:
+    build:
+      context: ./his-discovery-server
+    container_name: his-discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_USER: eureka
+      EUREKA_PASSWORD: eureka-secret
+    depends_on:
+      his-config-server:
+        condition: service_healthy
+    networks:
+      - his-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  his-api-gateway:
+    build:
+      context: ./his-api-gateway
+    container_name: his-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      JWK_SET_URI: http://his-identity-service:8081/api/v1/auth/.well-known/jwks.json
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PASSWORD: his-redis-secret
+    depends_on:
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-identity-service:
+    build:
+      context: ./his-identity-service
+    container_name: his-identity-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-identity:5432/his_identity
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      HIS_JWT_SECRET: ${JWT_SECRET:-dGhpcyBpcyBhIHZlcnkgbG9uZyBzZWNyZXQga2V5IGZvciBSYW1hdGhpYm9kaSBISVMgSldUIHRva2VucyAyMDIy}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-identity:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-patient-service:
+    build:
+      context: ./his-patient-service
+    container_name: his-patient-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-patient:5432/his_patient
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-patient:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-appointment-service:
+    build:
+      context: ./his-appointment-service
+    container_name: his-appointment-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-appointment:5432/his_appointment
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-appointment:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-encounter-service:
+    build:
+      context: ./his-encounter-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-encounter:5432/his_encounter
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+    depends_on:
+      db-encounter:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-order-service:
+    build:
+      context: ./his-order-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-order:5432/his_order
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-order:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-laboratory-service:
+    build:
+      context: ./his-laboratory-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-laboratory:5432/his_laboratory
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-laboratory:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-pharmacy-service:
+    build:
+      context: ./his-pharmacy-service
+    ports:
+      - "8087:8087"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-pharmacy:5432/his_pharmacy
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-pharmacy:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-adt-service:
+    build:
+      context: ./his-adt-service
+    ports:
+      - "8088:8088"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-adt:5432/his_adt
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-adt:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-billing-service:
+    build:
+      context: ./his-billing-service
+    ports:
+      - "8089:8089"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-billing:5432/his_billing
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-billing:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-notification-service:
+    build:
+      context: ./his-notification-service
+    ports:
+      - "8090:8090"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-notification:5432/his_notification
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-notification:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-masterdata-service:
+    build:
+      context: ./his-masterdata-service
+    ports:
+      - "8091:8091"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-masterdata:5432/his_masterdata
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+    depends_on:
+      db-masterdata:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
+
+  his-integration-service:
+    build:
+      context: ./his-integration-service
+    ports:
+      - "8092:8092"
+      - "2575:2575"   # HL7 MLLP port
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-integration:5432/his_integration
+      SPRING_DATASOURCE_USERNAME: his_user
+      SPRING_DATASOURCE_PASSWORD: his_db_secret
+      EUREKA_URL: http://eureka:eureka-secret@his-discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: his
+      SPRING_RABBITMQ_PASSWORD: his-secret
+      SPRING_RABBITMQ_VIRTUAL_HOST: /his
+    depends_on:
+      db-integration:
+        condition: service_healthy
+      his-discovery-server:
+        condition: service_healthy
+    networks:
+      - his-network
