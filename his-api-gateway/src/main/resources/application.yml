@@ -1,0 +1,158 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: his-api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "https://www.rama.mahidol.ac.th"
+              - "http://localhost:3000"
+            allowedMethods: [GET, POST, PUT, DELETE, PATCH, OPTIONS]
+            allowedHeaders: ['*']
+            allowCredentials: true
+      routes:
+        # Identity & Auth Service
+        - id: identity-service
+          uri: lb://his-identity-service
+          predicates:
+            - Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/roles/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 20
+                redis-rate-limiter.burstCapacity: 50
+
+        # Patient Service
+        - id: patient-service
+          uri: lb://his-patient-service
+          predicates:
+            - Path=/api/v1/patients/**
+          filters:
+            - AuthenticationFilter
+
+        # Appointment Service
+        - id: appointment-service
+          uri: lb://his-appointment-service
+          predicates:
+            - Path=/api/v1/appointments/**, /api/v1/schedules/**, /api/v1/queues/**
+          filters:
+            - AuthenticationFilter
+
+        # Encounter / EMR Service
+        - id: encounter-service
+          uri: lb://his-encounter-service
+          predicates:
+            - Path=/api/v1/encounters/**, /api/v1/emr/**
+          filters:
+            - AuthenticationFilter
+
+        # Order (CPOE) Service
+        - id: order-service
+          uri: lb://his-order-service
+          predicates:
+            - Path=/api/v1/orders/**
+          filters:
+            - AuthenticationFilter
+
+        # Laboratory Service
+        - id: laboratory-service
+          uri: lb://his-laboratory-service
+          predicates:
+            - Path=/api/v1/laboratory/**
+          filters:
+            - AuthenticationFilter
+
+        # Pharmacy Service
+        - id: pharmacy-service
+          uri: lb://his-pharmacy-service
+          predicates:
+            - Path=/api/v1/pharmacy/**
+          filters:
+            - AuthenticationFilter
+
+        # ADT Service
+        - id: adt-service
+          uri: lb://his-adt-service
+          predicates:
+            - Path=/api/v1/admissions/**, /api/v1/beds/**, /api/v1/wards/**
+          filters:
+            - AuthenticationFilter
+
+        # Billing Service
+        - id: billing-service
+          uri: lb://his-billing-service
+          predicates:
+            - Path=/api/v1/billing/**
+          filters:
+            - AuthenticationFilter
+
+        # Notification Service
+        - id: notification-service
+          uri: lb://his-notification-service
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - AuthenticationFilter
+
+        # Master Data Service
+        - id: masterdata-service
+          uri: lb://his-masterdata-service
+          predicates:
+            - Path=/api/v1/masterdata/**
+
+        # Integration Service
+        - id: integration-service
+          uri: lb://his-integration-service
+          predicates:
+            - Path=/api/v1/integration/**, /api/v1/hl7/**
+          filters:
+            - AuthenticationFilter
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8081/api/v1/auth/.well-known/jwks.json}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://eureka:eureka-secret@localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Patient Service
+        url: /api/v1/patients/v3/api-docs
+      - name: Appointment Service
+        url: /api/v1/appointments/v3/api-docs
+      - name: Encounter Service
+        url: /api/v1/encounters/v3/api-docs
+      - name: Order Service
+        url: /api/v1/orders/v3/api-docs
+      - name: Laboratory Service
+        url: /api/v1/laboratory/v3/api-docs
+      - name: Pharmacy Service
+        url: /api/v1/pharmacy/v3/api-docs
+      - name: ADT Service
+        url: /api/v1/admissions/v3/api-docs
+      - name: Billing Service
+        url: /api/v1/billing/v3/api-docs
+      - name: Master Data Service
+        url: /api/v1/masterdata/v3/api-docs
