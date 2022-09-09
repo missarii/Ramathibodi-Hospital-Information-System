@@ -1,0 +1,32 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: his-config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${CONFIG_GIT_URI:file://${user.home}/his-config-repo}
+          default-label: main
+          search-paths: '{application}'
+          clone-on-start: true
+  security:
+    user:
+      name: ${CONFIG_SERVER_USER:hisconfig}
+      password: ${CONFIG_SERVER_PASSWORD:hisconfig-secret}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,refresh
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.cloud: INFO
+    th.ac.mahidol.rama.his: DEBUG
