@@ -10,3 +10,4 @@
 2022-11-17T01:37:48+07:00 [billing] progress update #92
 2022-11-18T08:20:08+07:00 [notify] progress update #93
 2022-11-19T08:41:45+07:00 [masterdata] progress update #94
+2022-11-19T11:41:57+07:00 [integration] progress update #95
