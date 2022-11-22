@@ -12,3 +12,4 @@
 2022-11-19T08:41:45+07:00 [masterdata] progress update #94
 2022-11-19T11:41:57+07:00 [integration] progress update #95
 2022-11-21T03:50:50+07:00 [infra] progress update #96
+2022-11-22T14:55:28+07:00 [common] progress update #97
