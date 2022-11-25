@@ -17,3 +17,4 @@
 2022-11-24T08:16:20+07:00 [gateway] progress update #99
 2022-11-24T14:57:09+07:00 [identity] progress update #100
 2022-11-24T23:37:51+07:00 [patient] progress update #101
+2022-11-26T04:06:48+07:00 [appointment] progress update #102
