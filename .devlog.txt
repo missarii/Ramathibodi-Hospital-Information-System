@@ -36,3 +36,4 @@
 2022-12-08T15:24:18+07:00 [appointment] progress update #118
 2022-12-11T08:49:24+07:00 [encounter] progress update #119
 2022-12-11T14:00:30+07:00 [order] progress update #120
+2022-12-11T23:29:31+07:00 [lab] progress update #121
