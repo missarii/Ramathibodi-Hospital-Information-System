@@ -47,3 +47,4 @@
 2022-12-17T18:16:00+07:00 [common] progress update #129
 2022-12-18T18:10:05+07:00 [config] progress update #130
 2022-12-18T23:38:09+07:00 [gateway] progress update #131
+2022-12-21T01:28:09+07:00 [identity] progress update #132
