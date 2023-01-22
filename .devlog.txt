@@ -69,3 +69,4 @@
 2023-01-14T18:47:16+07:00 [encounter] progress update #151
 2023-01-17T07:44:35+07:00 [order] progress update #152
 2023-01-22T08:30:35+07:00 [lab] progress update #153
+2023-01-22T12:32:13+07:00 [pharmacy] progress update #154
