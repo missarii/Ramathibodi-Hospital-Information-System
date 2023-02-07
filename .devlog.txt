@@ -84,3 +84,4 @@
 2023-02-04T13:14:27+07:00 [appointment] progress update #166
 2023-02-05T11:23:50+07:00 [encounter] progress update #167
 2023-02-07T01:02:23+07:00 [order] progress update #168
+2023-02-07T09:00:13+07:00 [lab] progress update #169
