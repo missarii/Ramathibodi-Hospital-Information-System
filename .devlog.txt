@@ -122,3 +122,4 @@
 2023-03-16T14:01:08+07:00 [billing] progress update #204
 2023-03-18T21:59:04+07:00 [notify] progress update #205
 2023-03-19T15:51:40+07:00 [masterdata] progress update #206
+2023-03-19T16:38:10+07:00 [integration] progress update #207
