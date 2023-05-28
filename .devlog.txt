@@ -188,3 +188,4 @@
 2023-05-22T06:41:10+07:00 [masterdata] progress update #270
 2023-05-23T11:53:09+07:00 [integration] progress update #271
 2023-05-25T11:23:04+07:00 [infra] progress update #272
+2023-05-28T08:39:45+07:00 [common] progress update #273
