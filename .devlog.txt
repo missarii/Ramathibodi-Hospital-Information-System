@@ -190,3 +190,4 @@
 2023-05-25T11:23:04+07:00 [infra] progress update #272
 2023-05-28T08:39:45+07:00 [common] progress update #273
 2023-05-30T01:43:47+07:00 [config] progress update #274
+2023-05-30T08:40:55+07:00 [gateway] progress update #275
