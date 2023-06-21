@@ -213,3 +213,4 @@
 2023-06-18T03:11:17+07:00 [encounter] progress update #295
 2023-06-20T12:13:43+07:00 [order] progress update #296
 2023-06-21T08:03:52+07:00 [lab] progress update #297
+2023-06-22T03:46:34+07:00 [pharmacy] progress update #298
