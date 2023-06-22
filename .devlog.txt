@@ -215,3 +215,4 @@
 2023-06-21T08:03:52+07:00 [lab] progress update #297
 2023-06-22T03:46:34+07:00 [pharmacy] progress update #298
 2023-06-22T03:55:57+07:00 [adt] progress update #299
+2023-06-22T17:08:10+07:00 [billing] progress update #300
