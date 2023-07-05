@@ -222,3 +222,4 @@
 2023-07-01T03:22:42+07:00 [infra] progress update #304
 2023-07-02T17:48:44+07:00 [common] progress update #305
 2023-07-03T15:42:52+07:00 [config] progress update #306
+2023-07-05T08:13:10+07:00 [gateway] progress update #307
