@@ -295,3 +295,4 @@
 2023-10-05T06:15:17+07:00 [lab] progress update #377
 2023-10-05T19:59:52+07:00 [pharmacy] progress update #378
 2023-10-05T20:14:00+07:00 [adt] progress update #379
+2023-10-05T21:14:14+07:00 [billing] progress update #380
