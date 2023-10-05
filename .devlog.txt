@@ -293,3 +293,4 @@
 2023-09-30T11:07:41+07:00 [encounter] progress update #375
 2023-10-03T21:49:02+07:00 [order] progress update #376
 2023-10-05T06:15:17+07:00 [lab] progress update #377
+2023-10-05T19:59:52+07:00 [pharmacy] progress update #378
