@@ -302,3 +302,4 @@
 2023-10-08T00:25:37+07:00 [infra] progress update #384
 2023-10-08T22:01:54+07:00 [common] progress update #385
 2023-10-09T04:11:09+07:00 [config] progress update #386
+2023-10-14T11:30:26+07:00 [gateway] progress update #387
