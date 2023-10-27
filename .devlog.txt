@@ -308,3 +308,4 @@
 2023-10-21T01:04:48+07:00 [appointment] progress update #390
 2023-10-21T16:21:44+07:00 [encounter] progress update #391
 2023-10-23T13:05:59+07:00 [order] progress update #392
+2023-10-27T10:48:25+07:00 [lab] progress update #393
